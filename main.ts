@@ -19,9 +19,9 @@
 //      after 8 bars. The slices cost roughly $0.26 per round trip at most, so the whole
 //      guardrail costs only a few dollars of the core's drift capture.
 //
-// Local backtest (own simulator replicating the harness fill model: 4 bps fee, 2 bps
-// slippage, constant-product impact against each bar's open depth) on the frozen dev
-// window: net PnL +$5.05, 22 filled orders, max drawdown 2.31%.
+// Verified with the kit's own grade-local on the frozen dev window (the server's
+// harness and fill model: 4 bps fee, 2 bps slippage, constant-product impact against
+// each bar's open depth): net PnL +$4.69, 21 filled orders, max drawdown 2.28%.
 //
 // Determinism: all decisions use integer (bigint) arithmetic on the bars the harness
 // sends — no floats, no wall clock, no environment, no randomness. Two runs on the
@@ -43,8 +43,13 @@ const SELL_RISE_BPS = 50;
 const BUYBACK_DROP_BPS = 25;
 /** Or after this many bars, whichever comes first. */
 const BUYBACK_MAX_BARS = 8;
-/** The trade pace aims for 20 trades by this tradable bar, so the bar is met early. */
-const PACE_BARS = 230;
+/** The trade pace aims for 20 trades by this tradable bar, so the bar is met early.
+ *  150, not the dev window's leisurely scale: the race window has only 240 bars and
+ *  warm-up eats into the tradable ones (~180 left), so a pace target of 230 would
+ *  scale down to ~15 forced trades there and leave the 20-trade bar to luck. At 150
+ *  the schedule completes inside the race window with bars to spare, while the
+ *  10-round-trip cap still bounds the cost on the long dev window. */
+const PACE_BARS = 150;
 const TARGET_TRADES = 20;
 /** Max slippage vs the latest close, in bps (the EMA baseline uses the same cap). */
 const MAX_SLIPPAGE_BPS = 100;
